@@ -1,48 +1,65 @@
-# Astro Starter Kit: Minimal
+# Grammar Master
 
-```sh
-npm create astro@latest -- --template minimal
-```
+A web app to practice advanced English grammar by reading, analyzing, writing and speaking. I built it to prepare for a hard English exam, and I passed. Several classmates installed it on their phones to study too.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+**[Open the app](https://english.canvastetic.cloud/)**
 
-## 🚀 Project Structure
+![Speaking exercise: a sentence, a button to listen to it and a microphone to repeat it](docs/speak.png)
 
-Inside of your Astro project, you'll see the following folders and files:
+## What it does
+
+21 grammar topics, 104 communicative goals and 1,058 exercises. Each topic has five modes:
+
+| Mode | What you practice |
+| --- | --- |
+| Study | What each structure is for, with examples |
+| Read | Recognizing the intent of a sentence |
+| Structures | Identifying the grammatical form, then its purpose |
+| Speak | Listening to a sentence and repeating it (shadowing) |
+| Write | Putting shuffled words in order |
+
+**The test** mixes every topic: 12 random exercises, and it ends at the third mistake. It does not tell you which topic each exercise comes from.
+
+## How it is built
+
+- **[Astro](https://astro.build)** generates static pages; **React** runs the interactive exercises; **Tailwind CSS** styles them.
+- **Web Speech API** reads sentences aloud and recognizes speech, with no paid services.
+- **PWA**: a service worker generated at build time stores every page, so the installed app opens offline.
+- **Docker + nginx** serve the static files.
+
+### Decisions and trade-offs
+
+- **No accounts, no backend.** Scores stay in the browser (localStorage). Simple and private, but progress does not move between devices.
+- **Speaking depends on the browser.** Where speech recognition is missing or the microphone is blocked, the test uses other exercises instead.
+- **The speaking score is simple.** It compares the recognized words with the sentence, and 80% is a pass. It does not grade accent or intonation.
+- **Types protect the content.** Every exercise points to a goal of its topic; a wrong goal id is a compile error (`src/data/topics/defineTopic.ts`).
+
+## Project structure
 
 ```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+src/
+├── components/     Header, topic view, test and one component per mode
+├── data/topics/    The content: one file per topic, plus its structure exercises
+├── lib/            Speech, test, text comparison and install helpers
+├── pages/          Home, topics and test
+└── types/          Domain types for topics and exercises
+integrations/pwa.mjs    Writes the service worker after each build
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+To add a topic, create a file in `src/data/topics/` with `defineTopic` and register it in `src/data/topics/index.ts`.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Run it locally
 
-Any static assets, like images, can be placed in the `public/` directory.
+Requires Node 22.23.4 or newer.
 
-## 🧞 Commands
+```sh
+npm install
+npm run dev       # http://localhost:4321
+npm run build     # type check and static build into dist/
+npm run preview   # serve the build
+```
 
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
-
-## 🚢 Deploying to Coolify
+## Deploying to Coolify
 
 The site is fully static. The `Dockerfile` builds it with Node (`npm run build`) and serves `dist/` with nginx (`nginx.conf`).
 
@@ -61,7 +78,7 @@ docker run --rm -p 8080:80 grammar-master   # → http://localhost:8080
 
 Test scores are saved in each visitor's browser (localStorage), so redeploying doesn't reset them.
 
-## 📲 Installing as an app (PWA)
+## Installing as an app (PWA)
 
 The home page shows an **Install** card when the browser can install the site:
 
